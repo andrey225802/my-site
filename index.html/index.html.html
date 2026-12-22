@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Тест на скорость реакции</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    /* Анимация агрессивной тряски экрана для скримера */
+    @keyframes violent-shake {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      10% { transform: translate(-25px, -18px) rotate(-3deg) scale(1.08); }
+      20% { transform: translate(28px, 14px) rotate(3deg) scale(1.12); }
+      30% { transform: translate(-22px, 24px) rotate(-2deg) scale(1.05); }
+      40% { transform: translate(24px, -22px) rotate(4deg) scale(1.15); }
+      50% { transform: translate(-30px, 8px) rotate(-4deg) scale(1.1); }
+      60% { transform: translate(18px, 26px) rotate(2deg) scale(1.18); }
+      70% { transform: translate(-15px, -26px) rotate(-3deg) scale(1.06); }
+      80% { transform: translate(26px, -10px) rotate(3deg) scale(1.14); }
+      90% { transform: translate(-20px, 18px) rotate(-2deg) scale(1.09); }
+      100% { transform: translate(0, 0) rotate(0deg) scale(1.12); }
+    }
+
+    /* Стробоскопическое мигание красный / белый / черный */
+    @keyframes strobe-bg {
+      0% { background-color: #000000; filter: invert(0) contrast(2.5); }
+      16% { background-color: #ff0000; filter: invert(1) contrast(3); }
+      33% { background-color: #ffffff; filter: invert(0) contrast(4); }
+      50% { background-color: #000000; filter: hue-rotate(180deg) contrast(3); }
+      66% { background-color: #dc2626; filter: invert(1) contrast(2.5); }
+      83% { background-color: #000000; filter: invert(0) contrast(5); }
+      100% { background-color: #ffffff; filter: invert(1) contrast(3); }
+    }
+
+    /* Глитч-пульсация SVG лица */
+    @keyframes face-zoom {
+      0% { transform: scale(0.85) translateY(10px); }
+      15% { transform: scale(1.25) translateY(-10px); }
+      30% { transform: scale(1.05) translateX(-15px); }
+      50% { transform: scale(1.38) translateY(5px); }
+      75% { transform: scale(1.15) translateX(15px); }
+      100% { transform: scale(1.32) translateY(-5px); }
+    }
+
+    .screamer-active {
+      animation: strobe-bg 0.08s infinite steps(1), violent-shake 0.07s infinite;
+    }
+
+    .face-active {
+      animation: face-zoom 0.11s infinite alternate;
+    }
+
+    /* Мягкая пульсация для спокойного экрана ожидания */
+    @keyframes calm-pulse {
+      0%, 100% { opacity: 0.7; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+
+    .calm-pulse {
+      animation: calm-pulse 2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="w-screen h-screen flex items-center justify-center relative">
+
+  <!-- Экран 1: Приветствие и старт -->
+  <div id="screen-start" class="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+    <div class="max-w-md w-full bg-slate-800/70 backdrop-blur-md border border-slate-700/60 rounded-3xl p-8 shadow-2xl">
+      <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center">
+        <svg class="w-9 h-9 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-white mb-3 tracking-tight">
+        Проверь свою скорость реакции
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base mb-6 leading-relaxed">
+        Когда экран станет <span class="text-emerald-400 font-semibold">зелёным</span>, нажми на него как можно быстрее. Пройди 3 раунда, чтобы узнать свой средний результат.
+      </p>
+
+      <div class="mb-6 flex items-center justify-center gap-2 text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl py-2.5 px-4">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+        </svg>
+        <span>Включите звук для звукового сигнала старта</span>
+      </div>
+
+      <button id="btn-start" class="w-full py-4 px-6 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-lg rounded-2xl shadow-lg shadow-emerald-500/25 transition-all cursor-pointer">
+        Начать тест
+      </button>
+
+      <p class="text-[11px] text-slate-500 mt-4">Попытка 1 из 3 • Среднее время человека ~0.27 сек</p>
+    </div>
+  </div>
+
+  <!-- Экран 2: Игровое поле (Ожидание / Зелёный сигнал / Результат) -->
+  <div id="screen-game" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-colors duration-150 bg-sky-900">
+    <div id="game-icon" class="mb-6">
+      <!-- Меняется через JS -->
+    </div>
+    <h2 id="game-title" class="text-3xl sm:text-5xl font-black text-white mb-4 tracking-tight">
+      Ждите...
+    </h2>
+    <p id="game-subtitle" class="text-lg sm:text-xl text-white/85 max-w-md font-medium">
+      Сейчас появится зелёный круг. Внимательно смотрите на экран.
+    </p>
+    <div id="game-badge" class="mt-8 px-4 py-2 rounded-full bg-black/25 text-white/80 text-sm font-semibold">
+      Попытка 1 из 3
+    </div>
+  </div>
+
+  <!-- Экран 3: Скример (Процедурное SVG-лицо) -->
+  <div id="screen-screamer" class="hidden fixed inset-0 w-screen h-screen z-50 flex items-center justify-center overflow-hidden bg-black">
+    <svg id="screamer-face" viewBox="0 0 600 600" class="w-full h-full max-w-[120vmax] max-h-[120vmax] face-active">
+      <defs>
+        <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="55%" stop-color="#ff0000"/>
+          <stop offset="100%" stop-color="#000000"/>
+        </radialGradient>
+        <filter id="glitchBlur">
+          <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" />
+        </filter>
+      </defs>
+
+      <!-- Искажённый контур лица -->
+      <path d="M120,160 Q300,-20 480,160 Q570,320 460,520 Q300,610 140,520 Q30,320 120,160 Z"
+            fill="#f1f5f9" stroke="#000" stroke-width="18" filter="url(#glitchBlur)"/>
+
+      <!-- Кровавые трещины и тени -->
+      <path d="M140,260 L100,450 M180,290 L160,510 M460,260 L500,440 M420,290 L440,500"
+            stroke="#991b1b" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+
+      <!-- Левая глазница (огромная, перекошенная) -->
+      <ellipse cx="205" cy="215" rx="75" ry="95" fill="#000000" transform="rotate(-8 205 215)"/>
+      <circle cx="205" cy="215" r="42" fill="url(#eyeGlow)"/>
+      <circle cx="205" cy="215" r="14" fill="#000000"/>
+      <circle cx="195" cy="205" r="6" fill="#ffffff"/>
+
+      <!-- Правая глазница (выпученная, безумная) -->
+      <ellipse cx="395" cy="205" rx="82" ry="102" fill="#000000" transform="rotate(11 395 205)"/>
+      <circle cx="395" cy="205" r="46" fill="url(#eyeGlow)"/>
+      <circle cx="395" cy="205" r="12" fill="#000000"/>
+      <circle cx="407" cy="193" r="7" fill="#ffffff"/>
+
+      <!-- Носовые впадины -->
+      <path d="M275,310 L255,360 L292,348 Z" fill="#000000"/>
+      <path d="M325,310 L345,360 L308,348 Z" fill="#000000"/>
+
+      <!-- Огромный разорванный рот -->
+      <path d="M135,380 Q300,340 465,380 Q505,530 300,565 Q95,530 135,380 Z"
+            fill="#000000" stroke="#7f1d1d" stroke-width="12"/>
+
+      <!-- Острые неровные зубы верхнего ряда -->
+      <path d="M150,382 L175,445 L198,380 L225,458 L250,376 L278,465 L300,372 L322,462 L352,376 L378,452 L404,380 L432,442 L450,382 Z"
+            fill="#e2e8f0" stroke="#000" stroke-width="4"/>
+
+      <!-- Острые неровные зубы нижнего ряда -->
+      <path d="M155,510 L185,465 L215,525 L245,460 L275,535 L300,455 L325,535 L358,462 L388,522 L418,468 L445,508 Z"
+            fill="#e2e8f0" stroke="#000" stroke-width="4"/>
+    </svg>
+  </div>
+
+  <!-- Экран 4: Завершение пранка / Сброс -->
+  <div id="screen-reveal" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900">
+    <div class="max-w-md w-full bg-slate-800/80 backdrop-blur-md border border-purple-500/30 rounded-3xl p-8 shadow-2xl">
+      <div class="text-6xl mb-4 animate-bounce">😂</div>
+      <h1 class="text-3xl font-black text-white mb-3">
+        Тебя пранканули!
+      </h1>
+      <p class="text-purple-200 text-base sm:text-lg mb-6 leading-relaxed">
+        Твой пульс, наверное, сейчас около <span class="text-rose-400 font-bold">180 ударов в минуту</span>! Хорошая реакция 😉
+      </p>
+      <button id="btn-reset" class="w-full py-4 px-6 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 active:scale-95 text-white font-bold text-lg rounded-2xl shadow-lg shadow-purple-500/30 transition-all cursor-pointer">
+        Пранкануть снова
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Элементы интерфейса
+    const screenStart = document.getElementById('screen-start');
+    const screenGame = document.getElementById('screen-game');
+    const screenScreamer = document.getElementById('screen-screamer');
+    const screenReveal = document.getElementById('screen-reveal');
+
+    const btnStart = document.getElementById('btn-start');
+    const btnReset = document.getElementById('btn-reset');
+
+    const gameIcon = document.getElementById('game-icon');
+    const gameTitle = document.getElementById('game-title');
+    const gameSubtitle = document.getElementById('game-subtitle');
+    const gameBadge = document.getElementById('game-badge');
+
+    // Состояние приложения
+    let attempt = 1; // Текущая попытка (1, 2 — настоящие; 3 — скример)
+    let phase = 'idle'; // 'idle' | 'waiting' | 'ready' | 'result' | 'screamer'
+    let waitTimer = null;
+    let readyTimestamp = 0;
+
+    // Web Audio API контекст для синтеза звука
+    let audioCtx = null;
+    let screamerStopCallback = null;
+
+    /**
+     * Инициализация или разблокировка AudioContext после первого клика пользователя.
+     */
+    function initAudio() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {
+        console.warn('Web Audio API не поддерживается:', e);
+      }
+    }
+
+    /**
+     * Короткий приятный сигнал для обычных попыток (чтобы пользователь убедился, что звук работает).
+     */
+    function playCalmBeep() {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.16);
+      } catch (e) {}
+    }
+
+    /**
+     * Синтез громкого диссонансного хоррор-звука (скримера) без внешних файлов.
+     * Использует несколько расстроенных осцилляторов + белый шум + частотную модуляцию.
+     */
+    function playScreamerSound(durationSec = 2.5) {
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.95, now);
+        masterGain.gain.linearRampToValueAtTime(0.85, now + durationSec - 0.15);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+        masterGain.connect(audioCtx.destination);
+
+        const nodes = [];
+
+        // Набор расстроенных пил и прямоугольных волн для диссонансного визга
+        const baseFreqs = [620, 653, 980, 1340, 210, 1840];
+        baseFreqs.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+          osc.type = idx % 2 === 0 ? 'sawtooth' : 'square';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * (idx % 2 === 0 ? 1.8 : 0.45), now + 0.4);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.35, now + durationSec);
+
+          oscGain.gain.setValueAtTime(0.28 / baseFreqs.length, now);
+          osc.connect(oscGain);
+          oscGain.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + durationSec);
+          nodes.push(osc);
+        });
+
+        // Взрыв белого шума (эффект резкого крика / помех)
+        const bufferSize = audioCtx.sampleRate * durationSec;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = (Math.random() * 2 - 1) * 0.9;
+        }
+        const whiteNoise = audioCtx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1400, now);
+        filter.Q.setValueAtTime(0.8, now);
+
+        const noiseGain = audioCtx.createGain();
+        noiseGain.gain.setValueAtTime(0.65, now);
+
+        whiteNoise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(masterGain);
+        whiteNoise.start(now);
+        nodes.push(whiteNoise);
+
+        screamerStopCallback = () => {
+          try {
+            masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            nodes.forEach(n => {
+              try { n.stop(); } catch (err) {}
+            });
+          } catch (err) {}
+        };
+      } catch (e) {
+        console.warn('Ошибка воспроизведения звука скримера:', e);
+      }
+    }
+
+    /**
+     * Попытка перевести браузер в полноэкранный режим для максимального эффекта.
+     */
+    function enterFullscreen() {
+      const el = document.documentElement;
+      try {
+        if (el.requestFullscreen) {
+          el.requestFullscreen().catch(() => {});
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        } else if (el.msRequestFullscreen) {
+          el.msRequestFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    /**
+     * Выход из полноэкранного режима.
+     */
+    function exitFullscreen() {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    /**
+     * Запуск раунда теста на реакцию.
+     */
+    function startRound() {
+      clearTimeout(waitTimer);
+      phase = 'waiting';
+
+      screenStart.classList.add('hidden');
+      screenReveal.classList.add('hidden');
+      screenScreamer.classList.add('hidden');
+      screenGame.classList.remove('hidden');
+
+      // Спокойный синий фон ожидания
+      screenGame.className = 'w-full h-full flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-colors duration-150 bg-sky-900';
+      gameIcon.innerHTML = `<div class="w-24 h-24 rounded-full border-4 border-white/30 bg-white/10 calm-pulse"></div>`;
+      gameTitle.textContent = 'Ждите...';
+      gameSubtitle.textContent = attempt === 3
+        ? 'Финальная попытка! Сосредоточься, чтобы побить рекорд.'
+        : 'Сейчас появится зелёный круг. Не нажимайте раньше времени.';
+      gameBadge.textContent = `Попытка ${attempt} из 3`;
+
+      if (attempt < 3) {
+        // Обычная попытка: случайная задержка от 1.8 до 3.2 секунд
+        const delay = 1800 + Math.random() * 1400;
+        waitTimer = setTimeout(() => {
+          showGreenTarget();
+        }, delay);
+      } else {
+        // На 3-й попытке заставляем сфокусироваться 2.2 секунды и бьём скримером
+        waitTimer = setTimeout(() => {
+          triggerScreamer();
+        }, 2200);
+      }
+    }
+
+    /**
+     * Показывает зелёный экран для настоящей попытки.
+     */
+    function showGreenTarget() {
+      phase = 'ready';
+      readyTimestamp = performance.now();
+      playCalmBeep();
+
+      screenGame.className = 'w-full h-full flex flex-col items-center justify-center p-6 text-center cursor-pointer bg-emerald-500';
+      gameIcon.innerHTML = `<div class="w-28 h-28 rounded-full bg-white shadow-2xl scale-110 transition-transform"></div>`;
+      gameTitle.textContent = 'ЖМИ!';
+      gameSubtitle.textContent = 'Нажмите на экран прямо сейчас!';
+      gameBadge.textContent = `Попытка ${attempt} из 3`;
+    }
+
+    /**
+     * Показывает экран результата после успешного нажатия.
+     */
+    function showResult(ms) {
+      phase = 'result';
+      const sec = (ms / 1000).toFixed(2);
+      screenGame.className = 'w-full h-full flex flex-col items-center justify-center p-6 text-center cursor-pointer bg-slate-800';
+      gameIcon.innerHTML = `<div class="text-5xl">⚡</div>`;
+      gameTitle.textContent = `${sec} сек`;
+      gameSubtitle.innerHTML = attempt === 1
+        ? 'Неплохо! Попробуй ещё раз, чтобы улучшить результат.<br><span class="text-emerald-400 text-sm block mt-2">Нажмите на экран для продолжения</span>'
+        : 'Отлично! Осталась финальная, 3-я попытка для рекорда.<br><span class="text-emerald-400 text-sm block mt-2">Нажмите на экран, чтобы начать</span>';
+      gameBadge.textContent = `Завершено: ${attempt} из 3`;
+    }
+
+    /**
+     * Запуск скримера!
+     */
+    function triggerScreamer() {
+      phase = 'screamer';
+      clearTimeout(waitTimer);
+
+      enterFullscreen();
+
+      screenGame.classList.add('hidden');
+      screenScreamer.classList.remove('hidden');
+      screenScreamer.classList.add('screamer-active');
+
+      // Вибрация на смартфонах
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate([400, 80, 400, 80, 600, 80, 500]);
+        }
+      } catch (e) {}
+
+      playScreamerSound(2.5);
+
+      // Автоматическое выключение через 2.5 секунды и переход к экрану пранка
+      setTimeout(() => {
+        stopScreamer();
+      }, 2500);
+    }
+
+    /**
+     * Остановка скримера и показ финального экрана с шуткой.
+     */
+    function stopScreamer() {
+      if (screamerStopCallback) {
+        screamerStopCallback();
+        screamerStopCallback = null;
+      }
+      screenScreamer.classList.remove('screamer-active');
+      screenScreamer.classList.add('hidden');
+      exitFullscreen();
+
+      screenReveal.classList.remove('hidden');
+      phase = 'idle';
+    }
+
+    // Обработчик кнопки "Начать тест"
+    btnStart.addEventListener('click', () => {
+      initAudio();
+      attempt = 1;
+      startRound();
+    });
+
+    // Обработчик кликов по игровому полю
+    screenGame.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      initAudio();
+
+      if (phase === 'waiting') {
+        // Если нажал слишком рано во время ожидания
+        if (attempt < 3) {
+          clearTimeout(waitTimer);
+          phase = 'result';
+          screenGame.className = 'w-full h-full flex flex-col items-center justify-center p-6 text-center cursor-pointer bg-amber-600';
+          gameIcon.innerHTML = `<div class="text-5xl">⚠️</div>`;
+          gameTitle.textContent = 'Слишком рано!';
+          gameSubtitle.textContent = 'Подождите, пока экран станет зелёным. Нажмите, чтобы повторить.';
+        }
+      } else if (phase === 'ready') {
+        const reactionMs = Math.max(120, Math.round(performance.now() - readyTimestamp));
+        showResult(reactionMs);
+      } else if (phase === 'result') {
+        // Переход к следующей попытке (только если это был не фальстарт)
+        if (gameTitle.textContent !== 'Слишком рано!') {
+          attempt++;
+        }
+        startRound();
+      }
+    });
+
+    // Кнопка "Пранкануть снова"
+    btnReset.addEventListener('click', () => {
+      attempt = 1;
+      phase = 'idle';
+      screenReveal.classList.add('hidden');
+      screenStart.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
